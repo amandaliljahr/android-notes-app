@@ -29,18 +29,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.notesapp.ui.theme.NotesAppTheme
 import java.util.UUID
 
-data class Task(
+data class Note(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
-    var isChecked: MutableState<Boolean> = mutableStateOf(false)
+    val text: String
 )
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val list = remember {
-                mutableStateListOf(Task(title = "Hello"), Task(title = "World"))
+            val notes = remember {
+                mutableStateListOf(Note(title = "Note 1", text = "This is the first note"), Note(title = "Note 2", text = "This is the second note"))
             }
 
             NotesAppTheme {
@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                 ) {
-                    MainScreen(list = list)
+                    MainScreen(notes = notes)
                 }
             }
         }
@@ -57,32 +57,50 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-fun MainScreen(list: MutableList<Task>, modifier: Modifier = Modifier) {
+fun MainScreen(notes: MutableList<Note>, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
     ) {
-        TextInputView(list = list)
-        ListView(list = list)
+        TextInputView(notes = notes)
+        ListView(notes = notes)
     }
 
 }
 
 @Composable
-fun TextInputView(list: MutableList<Task>) {
+fun TextInputView(notes: MutableList<Note>) {
+    var title by rememberSaveable {
+        mutableStateOf("")
+    }
     var text by rememberSaveable {
         mutableStateOf("")
     }
 
-    Row(
-        modifier = Modifier.fillMaxWidth()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
     ) {
-        OutlinedTextField(value = text, onValueChange = {
-            text = it
-        })
+        OutlinedTextField(
+            value = title,
+            onValueChange = {
+                title = it
+            },
+            label = { Text("Title") }
+        )
+        OutlinedTextField(
+            value = text,
+            onValueChange = {
+                text = it
+            },
+            label = { Text("Text") }
+        )
         Button(onClick = {
-            list.add(Task(title = text))
-            text = ""
+            if (title.isNotEmpty() && text.isNotEmpty()) {
+                notes.add(Note(title = title, text = text))
+                title = ""
+                text = ""
+            }
         }) {
             Text("Add")
         }
@@ -90,35 +108,22 @@ fun TextInputView(list: MutableList<Task>) {
 }
 
 @Composable
-fun ListView(list: List<Task>) {
+fun ListView(notes: List<Note>) {
     LazyColumn {
-        items(list) {task ->
-            RowView(task)
+        items(notes) {note ->
+            NoteItem(note = note)
         }
     }
 }
 
 @Composable
-fun RowView(task: Task) {
-    Row (
+fun NoteItem(note: Note) {
+    Column (
         modifier = Modifier
-            .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            .fillMaxWidth()
     ) {
-        Checkbox(
-            checked = task.isChecked.value,
-            onCheckedChange = {
-                task.isChecked.value = !task.isChecked.value
-            }
-        )
-        Text(task.title)
+        Text(text = note.title, style = MaterialTheme.typography.titleMedium) //styling the text with help from chatgpt
+        Text(text = note.text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun RowViewPreview() {
-    NotesAppTheme {
-        RowView(Task(title = "Hello"))
-    }
-}
