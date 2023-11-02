@@ -26,6 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.notesapp.screens.DetailScreen
+import com.example.notesapp.screens.OverviewScreen
+import com.example.notesapp.screens.Screen
 import com.example.notesapp.ui.theme.NotesAppTheme
 import java.util.UUID
 
@@ -39,6 +45,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            val navController = rememberNavController()
+
+
             val notes = remember {
                 mutableStateListOf(Note(title = "Note 1", text = "This is the first note"), Note(title = "Note 2", text = "This is the second note"))
             }
@@ -48,7 +57,17 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                 ) {
-                    MainScreen(notes = notes)
+                    NavHost(navController = navController, startDestination = Screen.Overview.route) {
+                        composable(route = Screen.Overview.route) {
+                            OverviewScreen(navController = navController)
+                        }
+                        composable(route = Screen.Detail.route) {
+                            DetailScreen(navController = navController)
+                        }
+                    }
+
+                    //MainScreen(notes = notes)
+                    //OverviewScreen()
                 }
             }
         }
