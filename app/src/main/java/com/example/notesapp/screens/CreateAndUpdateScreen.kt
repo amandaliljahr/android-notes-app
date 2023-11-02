@@ -29,7 +29,7 @@ fun AddNote(navController: NavController, onNoteAdded: (Note) -> Unit) {
     ) {
         OutlinedTextField(
             value = title,
-            onValueChange = {title = it},
+            onValueChange = { title = it },
             label = { Text("Title") }
         )
         OutlinedTextField(
@@ -45,6 +45,39 @@ fun AddNote(navController: NavController, onNoteAdded: (Note) -> Unit) {
             }
         }) {
             Text("Add")
+        }
+    }
+}
+
+@Composable
+fun EditNote(navController: NavController, note: Note, onUpdateNote: (String, String) -> Unit) {
+    var title by rememberSaveable {
+        mutableStateOf(note.title)
+    }
+    var text by rememberSaveable {
+        mutableStateOf(note.text)
+    }
+    Column (
+        modifier = Modifier
+            .fillMaxSize()
+    ){
+        OutlinedTextField(
+            value = title,
+            onValueChange = { title = it },
+            label = { Text("Title") }
+        )
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text("Text") }
+        )
+        Button(onClick = {
+            if (title.isNotEmpty() && text.isNotEmpty()) {
+                onUpdateNote(title, text)
+                navController.navigateUp()
+            }
+        }) {
+            Text("Update")
         }
     }
 }

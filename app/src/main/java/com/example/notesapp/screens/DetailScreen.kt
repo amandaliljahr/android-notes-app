@@ -26,6 +26,11 @@ fun DetailScreen(navController: NavController, note: Note?, onDeleteNote: (Note)
             }) {
                 Text("Delete")
             }
+        Button(onClick = {
+            navController.navigate(Screen.EditNote.route + "/${note.id}")
+        }) {
+            Text("Update")
+        }
         }
     }
 }

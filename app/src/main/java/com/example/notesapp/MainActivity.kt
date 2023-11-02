@@ -26,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.notesapp.screens.AddNote
 import com.example.notesapp.screens.DetailScreen
+import com.example.notesapp.screens.EditNote
 import com.example.notesapp.screens.OverviewScreen
 import com.example.notesapp.screens.Screen
 import com.example.notesapp.ui.theme.NotesAppTheme
@@ -75,7 +76,23 @@ class MainActivity : ComponentActivity() {
                                 onDeleteNote = { noteToDelete ->
                                     notes.remove(noteToDelete)
                                 }
+
                             )
+                        }
+                        composable(route = Screen.EditNote.route + "/{noteId}") { backStackEntry ->
+                            val noteId = backStackEntry.arguments?.getString("noteId")
+                            val selectedNote = notes.find { it.id == noteId }
+                            selectedNote?.let { note ->
+                                EditNote(
+                                    navController = navController,
+                                    note = note,
+                                    onUpdateNote = { updatedTitle, updatedText ->
+                                        val updatedNote = note.copy(title = updatedTitle, text = updatedText)
+                                        notes[notes.indexOf(note)] = updatedNote
+                                        navController.navigateUp()
+                                    }
+                                )
+                            }
                         }
                     }
                 }
