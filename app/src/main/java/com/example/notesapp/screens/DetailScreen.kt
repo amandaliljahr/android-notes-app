@@ -17,6 +17,4 @@ fun DetailScreen(navController: NavController) {
             Text("Go Back")
         }
     }
-
-
 }
