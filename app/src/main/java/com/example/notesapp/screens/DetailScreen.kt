@@ -5,16 +5,27 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
+import com.example.notesapp.Note
 
 
 @Composable
-fun DetailScreen(navController: NavController) {
+fun DetailScreen(navController: NavController, note: Note?, onDeleteNote: (Note) -> Unit) {
     Column {
-        Text("Detail")
         Button(onClick = {
             navController.navigateUp()
         }) {
             Text("Go Back")
+        }
+
+        note?.let {
+            Text("Title: ${it.title}")
+            Text("Text: ${it.text}")
+            Button(onClick = {
+                onDeleteNote(it)
+                navController.navigateUp()
+            }) {
+                Text("Delete")
+            }
         }
     }
 }

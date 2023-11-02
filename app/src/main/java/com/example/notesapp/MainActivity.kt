@@ -55,10 +55,10 @@ class MainActivity : ComponentActivity() {
                 ) {
                     NavHost(navController = navController, startDestination = Screen.Overview.route) {
                         composable(route = Screen.Overview.route) {
-                            OverviewScreen(navController = navController, notes = notes)
-                        }
-                        composable(route = Screen.Detail.route) {
-                            DetailScreen(navController = navController)
+                            OverviewScreen(
+                                navController = navController,
+                                notes = notes
+                            )
                         }
                         composable(route = Screen.AddNote.route) {
                             AddNote(navController = navController) { newNote ->
@@ -66,10 +66,18 @@ class MainActivity : ComponentActivity() {
                                 navController.navigateUp()
                             }
                         }
+                        composable(route = Screen.Detail.route + "/{noteId}") { backStackEntry ->
+                            val noteId = backStackEntry.arguments?.getString("noteId")
+                            val selectedNote = notes.find { it.id == noteId }
+                            DetailScreen(
+                                navController = navController,
+                                note = selectedNote,
+                                onDeleteNote = { noteToDelete ->
+                                    notes.remove(noteToDelete)
+                                }
+                            )
+                        }
                     }
-
-                    //MainScreen(notes = notes)
-                    //OverviewScreen()
                 }
             }
         }
@@ -78,74 +86,5 @@ class MainActivity : ComponentActivity() {
 
 
 
-@Composable
-fun MainScreen(notes: MutableList<Note>, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-    ) {
-        TextInputView(notes = notes)
-        ListView(notes = notes)
-    }
 
-}
-
-@Composable
-fun TextInputView(notes: MutableList<Note>) {
-    var title by rememberSaveable {
-        mutableStateOf("")
-    }
-    var text by rememberSaveable {
-        mutableStateOf("")
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-    ) {
-        OutlinedTextField(
-            value = title,
-            onValueChange = {
-                title = it
-            },
-            label = { Text("Title") }
-        )
-        OutlinedTextField(
-            value = text,
-            onValueChange = {
-                text = it
-            },
-            label = { Text("Text") }
-        )
-        Button(onClick = {
-            if (title.isNotEmpty() && text.isNotEmpty()) {
-                notes.add(Note(title = title, text = text))
-                title = ""
-                text = ""
-            }
-        }) {
-            Text("Add")
-        }
-    }
-}
-
-@Composable
-fun ListView(notes: List<Note>) {
-    LazyColumn {
-        items(notes) {note ->
-            NoteItem(note = note)
-        }
-    }
-}
-
-@Composable
-fun NoteItem(note: Note) {
-    Column (
-        modifier = Modifier
-            .fillMaxWidth()
-    ) {
-        Text(text = note.title, style = MaterialTheme.typography.titleMedium) //styling the text with help from chatgpt
-        Text(text = note.text, style = MaterialTheme.typography.bodyMedium)
-    }
-}
 

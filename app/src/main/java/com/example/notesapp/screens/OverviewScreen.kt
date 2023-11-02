@@ -1,5 +1,6 @@
 package com.example.notesapp.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -7,6 +8,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.notesapp.Note
 
@@ -15,15 +19,15 @@ import com.example.notesapp.Note
 fun OverviewScreen(navController: NavController, notes: List<Note>) {
     Column {
         Text("Overview of Notes")
-        Button(onClick = {
-            navController.navigate(Screen.Detail.route)
-        }) {
-            Text("Go to Detail Screen")
-        }
 
         LazyColumn {
             items(notes) {note ->
-                Text(text = note.title, style = MaterialTheme.typography.titleMedium)
+                Text(text = note.title,
+                    style = TextStyle(fontSize = 24.sp), // https://chat.openai.com/c/dcc2545c-8ffd-420e-b42d-d10483ce917f
+                    modifier = Modifier.clickable {  // https://developer.android.com/jetpack/compose/touch-input/pointer-input/tap-and-press
+                        navController.navigate(Screen.Detail.route + "/${note.id}")
+                    }
+                )
             }
         }
 
