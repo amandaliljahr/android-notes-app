@@ -1,6 +1,5 @@
 package com.example.notesapp.screens
 
-import android.health.connect.datatypes.ExerciseRoute
 
 sealed class Screen(val route: String) {
     object Overview : Screen(route = "Overview")

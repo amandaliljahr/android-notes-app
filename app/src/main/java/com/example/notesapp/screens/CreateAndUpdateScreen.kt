@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavController
 import com.example.notesapp.Note
 
@@ -33,6 +34,12 @@ fun AddNote(navController: NavController, onNoteAdded: (Note) -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        Text("Create new Note", fontWeight = FontWeight.Bold)
+        Button(onClick = {
+            navController.navigateUp()
+        }) {
+            Text("Go Back")
+        }
         OutlinedTextField(
             value = title,
             onValueChange = { title = it },
@@ -84,10 +91,12 @@ fun EditNote(navController: NavController, note: Note, onUpdateNote: (String, St
     val validationErrors = remember {
         mutableStateListOf<String>()
     }
+
     Column (
         modifier = Modifier
             .fillMaxSize()
     ){
+        Text("Update Note", fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = title,
             onValueChange = { title = it },
