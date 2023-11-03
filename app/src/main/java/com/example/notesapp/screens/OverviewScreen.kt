@@ -23,7 +23,7 @@ fun OverviewScreen(navController: NavController, notes: List<Note>) {
         LazyColumn {
             items(notes) {note ->
                 Text(text = note.title,
-                    style = TextStyle(fontSize = 24.sp), // https://chat.openai.com/c/dcc2545c-8ffd-420e-b42d-d10483ce917f
+                    style = TextStyle(fontSize = 24.sp), // https://chat.openai.com/share/a98b4949-2268-4726-8aa4-5dec633f7171
                     modifier = Modifier.clickable {  // https://developer.android.com/jetpack/compose/touch-input/pointer-input/tap-and-press
                         navController.navigate(Screen.Detail.route + "/${note.id}")
                     }
